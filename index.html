@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#022c22" />
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('belocio-theme'); } catch (e) {}
+      var theme = saved === 'dark' || saved === 'light'
+        ? saved
+        : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#07110d' : '#f9fbfa');
+    })();
+  </script>
+  <title>Comercializadora Belocio | Distribuidores e Importadores Mayoristas B2B</title>
+  <meta name="description" content="Distribuidores e importadores mayoristas de tecnología, cómputo, telecomunicaciones, fotografía y cine, y mobiliario de oficina en México. Cotiza por volumen con facturación CFDI 4.0." />
+  <link rel="icon" href="assets/img/brand/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#inicio" class="brand" aria-label="Comercializadora Belocio — Inicio">
+        <span class="brand-logo">
+          <img src="assets/img/brand/logo_b-600.png" alt="Comercializadora Belocio" />
+        </span>
+      </a>
+
+      <nav aria-label="Navegación principal">
+        <ul class="nav-links">
+          <li><a href="#inicio">Inicio</a></li>
+          <li><a href="#catalogo">Catálogo</a></li>
+          <li><a href="#mayoreo">Venta mayorista</a></li>
+          <li><a href="#nosotros">Nosotros</a></li>
+          <li><a href="#contacto">Contacto</a></li>
+        </ul>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" id="theme-toggle-btn" class="icon-btn theme-toggle" onclick="toggleTheme()" aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro" aria-pressed="false">
+          <svg class="icon-sun" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke-linecap="round"/></svg>
+          <svg class="icon-moon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <button type="button" class="icon-btn" onclick="openSearchBar()" aria-label="Buscar productos" aria-expanded="false" aria-controls="header-search-bar">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/></svg>
+        </button>
+
+        <button type="button" class="btn-cotizar-top" onclick="toggleQuoteDrawer()" aria-label="Ver lista de cotización" aria-controls="quote-drawer" aria-expanded="false">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 2.3c-.6.6-.2 1.7.7 1.7H17" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+          <span class="btn-label">Cotizar</span> <span id="quote-count-badge" class="quote-count">0</span>
+        </button>
+
+        <button type="button" class="icon-btn mobile-toggle" onclick="toggleMobileMenu()" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-nav">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="header-search-bar" class="search-bar is-hidden">
+      <div class="container">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true" style="color:#34d399;flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/></svg>
+        <input type="text" id="header-search-input" oninput="applyLiveSearch(this.value)" placeholder="Buscar por producto o categoría (ej. Workstation, Switch, Cámara, Silla)..." aria-label="Buscar en el catálogo" />
+        <button type="button" class="search-clear" onclick="clearLiveSearch()">Limpiar</button>
+      </div>
+    </div>
+
+    <div id="mobile-nav" class="mobile-nav is-hidden">
+      <a href="#inicio" onclick="toggleMobileMenu()">Inicio</a>
+      <a href="#catalogo" onclick="toggleMobileMenu()">Catálogo</a>
+      <a href="#mayoreo" onclick="toggleMobileMenu()">Venta mayorista</a>
+      <a href="#nosotros" onclick="toggleMobileMenu()">Nosotros</a>
+      <a href="#contacto" onclick="toggleMobileMenu()">Contacto</a>
+    </div>
+  </header>
+
+  <!-- ==================== HERO ==================== -->
+  <section id="inicio" class="hero-wrapper">
+    <div class="container hero-grid">
+      <div>
+        <h1 class="hero-title">
+          Distribuidores e importadores mayoristas de <span>tecnología, cómputo, telecomunicaciones</span> y equipo de oficina
+        </h1>
+        <p class="hero-desc">
+          Suministro continuo a empresas e instituciones públicas y privadas. Precios por volumen, importación directa y logística eficiente en México y el extranjero.
+        </p>
+
+        <div class="hero-ctas">
+          <a href="#contacto" class="btn-primary">Solicitar Cotización Mayorista →</a>
+          <a href="#catalogo" class="btn-ghost-light">Ver Catálogo</a>
+        </div>
+
+        <div class="hero-checks">
+          <span>✓ Importación directa</span>
+          <span>✓ Envíos corporativos</span>
+          <span>✓ Facturación con RFC</span>
+        </div>
+      </div>
+
+      <div class="hero-cards-stack">
+        <button type="button" class="hero-mini-card" onclick="selectCategoryAndScroll('computo')">
+          <span class="mini-card-icon">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span>
+            <span class="mini-card-title">Cómputo y Accesorios</span>
+            <span class="mini-card-sub">Equipos, redes y periféricos TI</span>
+          </span>
+        </button>
+
+        <button type="button" class="hero-mini-card" onclick="selectCategoryAndScroll('telecom')">
+          <span class="mini-card-icon">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span>
+            <span class="mini-card-title">Telecom, Foto y Cine</span>
+            <span class="mini-card-sub">Sistemas de comunicación e imagen</span>
+          </span>
+        </button>
+
+        <button type="button" class="hero-mini-card" onclick="selectCategoryAndScroll('oficina')">
+          <span class="mini-card-icon">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span>
+            <span class="mini-card-title">Mobiliario y Oficina</span>
+            <span class="mini-card-sub">Equipamiento e insumos corporativos</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CARRUSEL 3D DE PRODUCTOS ==================== -->
+  <section class="product-carousel-section" aria-label="Productos destacados">
+    <div class="container">
+      <div class="carousel-head">
+        <div>
+          <div class="section-eyebrow">Selección destacada</div>
+          <h2 class="section-heading">Productos listos para cotizar por volumen</h2>
+        </div>
+        <div class="carousel-controls">
+          <button type="button" class="carousel-btn" id="carousel-prev" aria-label="Producto anterior" aria-controls="product-carousel">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="carousel-btn" id="carousel-next" aria-label="Siguiente producto" aria-controls="product-carousel">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="carousel3d" id="product-carousel" tabindex="0" aria-roledescription="carrusel" aria-label="Carrusel 3D de productos">
+        <div class="carousel-floor" aria-hidden="true"></div>
+        <div class="carousel3d__stage" id="product-carousel-track">
+          <!-- Slides generados por JS -->
+        </div>
+      </div>
+
+      <div class="carousel-footer">
+        <div class="carousel-dots" id="carousel-dots" aria-label="Posición del carrusel"></div>
+        <div class="carousel-progress" id="carousel-progress" aria-live="polite">1 / 12</div>
+      </div>
+    </div>
+  </section>
+
+<!-- ==================== 3 LÍNEAS DESTACADAS ==================== -->
+  <section class="section-mint">
+    <div class="container reveal">
+      <div class="section-eyebrow">Líneas comerciales principales</div>
+      <h2 class="section-heading">Todo lo que tu empresa necesita, en un solo proveedor</h2>
+
+      <div class="three-cat-grid">
+        <article class="cat-feature-card">
+          <div>
+            <div class="cat-icon-box">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>Cómputo y Accesorios</h3>
+            <p>Distribución mayorista de computadoras, estaciones de trabajo, periféricos y accesorios TI para empresas.</p>
+          </div>
+          <button type="button" class="link-emerald" onclick="selectCategoryAndScroll('computo')">Ver productos →</button>
+        </article>
+
+        <article class="cat-feature-card">
+          <div>
+            <div class="cat-icon-box">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>Telecomunicaciones, Fotografía y Cine</h3>
+            <p>Suministro al por mayor de equipo especializado de telecomunicación, captura fotográfica y producción audiovisual.</p>
+          </div>
+          <button type="button" class="link-emerald" onclick="selectCategoryAndScroll('telecom')">Ver productos →</button>
+        </article>
+
+        <article class="cat-feature-card">
+          <div>
+            <div class="cat-icon-box">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>Mobiliario y Equipo de Oficina</h3>
+            <p>Comercialización e importación/exportación de muebles, equipamiento y artículos para oficinas e industrias.</p>
+          </div>
+          <button type="button" class="link-emerald" onclick="selectCategoryAndScroll('oficina')">Ver productos →</button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CATÁLOGO ==================== -->
+  <section id="catalogo" class="catalog-section">
+    <div class="container">
+      <div class="catalog-header-row reveal">
+        <div>
+          <div class="section-eyebrow">Catálogo al por mayor</div>
+          <h2 class="section-heading">Compra mayorista en línea</h2>
+        </div>
+        <div class="search-box">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/></svg>
+          <input type="text" id="catalog-search-input" oninput="applyLiveSearch(this.value)" placeholder="Buscar equipo, modelo o línea..." aria-label="Buscar en el catálogo" />
+          <button type="button" class="search-clear" onclick="clearLiveSearch()" aria-label="Limpiar búsqueda">×</button>
+        </div>
+      </div>
+
+      <div class="filter-pills reveal" id="category-filter-bar" role="group" aria-label="Filtrar catálogo por categoría">
+        <button type="button" class="pill-btn active" data-cat="all" onclick="setActiveCategory('all')" aria-pressed="true">Todos (12)</button>
+        <button type="button" class="pill-btn" data-cat="computo" onclick="setActiveCategory('computo')" aria-pressed="false">Cómputo y Accesorios</button>
+        <button type="button" class="pill-btn" data-cat="telecom" onclick="setActiveCategory('telecom')" aria-pressed="false">Telecom, Foto y Cine</button>
+        <button type="button" class="pill-btn" data-cat="oficina" onclick="setActiveCategory('oficina')" aria-pressed="false">Mobiliario y Oficina</button>
+      </div>
+
+      <!-- Cómputo y Accesorios -->
+      <div class="category-block reveal" id="cat-computo" data-category="computo">
+        <div class="category-bar">
+          <div class="category-bar-left">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Cómputo y Accesorios
+          </div>
+          <a href="#contacto" class="link-emerald">Ver todo →</a>
+        </div>
+        <div class="products-4-grid" id="grid-computo"></div>
+      </div>
+
+      <!-- Telecomunicaciones, Fotografía y Cine -->
+      <div class="category-block reveal" id="cat-telecom" data-category="telecom">
+        <div class="category-bar">
+          <div class="category-bar-left">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Telecomunicaciones, Fotografía y Cine
+          </div>
+          <a href="#contacto" class="link-emerald">Ver todo →</a>
+        </div>
+        <div class="products-4-grid" id="grid-telecom"></div>
+      </div>
+
+      <!-- Mobiliario y Equipo de Oficina -->
+      <div class="category-block reveal" id="cat-oficina" data-category="oficina">
+        <div class="category-bar">
+          <div class="category-bar-left">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Mobiliario y Equipo de Oficina
+          </div>
+          <a href="#contacto" class="link-emerald">Ver todo →</a>
+        </div>
+        <div class="products-4-grid" id="grid-oficina"></div>
+      </div>
+
+      <div id="no-products-msg" class="no-products is-hidden">
+        <p class="no-products-title">No se encontraron productos con ese criterio</p>
+        <p class="no-products-text">Podemos cotizar este equipo mediante importación directa o suministro especial.</p>
+        <button type="button" class="btn-primary" onclick="resetCatalogView()">Mostrar todo el catálogo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VENTA MAYORISTA ==================== -->
+  <section id="mayoreo" class="wholesale-banner">
+    <div class="container">
+      <div class="wholesale-grid reveal">
+        <div>
+          <div class="wholesale-eyebrow">Venta mayorista y corporativa</div>
+          <h2>Atención para empresas, suministro al por mayor e importación directa</h2>
+          <p>
+            Acompañamos a corporativos, integradores y entidades institucionales con comercio digital ágil, abastecimiento continuo y logística nacional e internacional.
+          </p>
+
+          <div class="wholesale-perks">
+            <div class="perk-item">
+              <div class="perk-icon">
+                <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div>
+                <strong>Suministro al por mayor</strong>
+                <span>Precios escalonados por volumen y disponibilidad constante</span>
+              </div>
+            </div>
+            <div class="perk-item">
+              <div class="perk-icon">
+                <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div>
+                <strong>Importación directa</strong>
+                <span>Gestión aduanal y abastecimiento directo de fábrica</span>
+              </div>
+            </div>
+            <div class="perk-item">
+              <div class="perk-icon">
+                <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div>
+                <strong>Atención a empresas</strong>
+                <span>Canal digital centralizado y asesoría comercial dedicada</span>
+              </div>
+            </div>
+          </div>
+
+          <a href="#contacto" class="btn-primary">Solicitar atención mayorista →</a>
+        </div>
+
+        <div class="steps-card">
+          <h3>Cotiza en 3 pasos</h3>
+          <div class="step-row">
+            <div class="step-num">1</div>
+            <div>
+              <strong>Elige tus productos</strong>
+              <span>Selecciona cómputo, telecom/cine o mobiliario</span>
+            </div>
+          </div>
+          <div class="step-row">
+            <div class="step-num">2</div>
+            <div>
+              <strong>Envía tu solicitud</strong>
+              <span>Indica empresa, RFC y volúmenes requeridos</span>
+            </div>
+          </div>
+          <div class="step-row">
+            <div class="step-num">3</div>
+            <div>
+              <strong>Recibe tu cotización</strong>
+              <span>Propuesta comercial formal y tiempos de entrega</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== NOSOTROS ==================== -->
+  <section id="nosotros" class="about-section">
+    <div class="container">
+      <div class="about-grid reveal">
+        <div class="about-badge-card">
+          <div class="about-b-letter">B</div>
+          <h3>Socio comercial estratégico en México</h3>
+          <p>Tecnología · Telecomunicaciones · Oficina</p>
+        </div>
+
+        <div class="about-content">
+          <div class="wholesale-eyebrow">Nosotros</div>
+          <h2>Comercializadora Belocio: tu aliado para abastecer a tu empresa</h2>
+          <p>
+            Somos una empresa dedicada al suministro, comercio mayorista nacional e internacional y distribución de productos de tecnología, telecomunicaciones y oficina. Operamos a través de medios digitales e internet como nuestro canal central de comercialización para atender con rapidez y respaldo a nuestros clientes.
+          </p>
+
+          <ul class="about-list">
+            <li><span class="check-circle">✓</span> Comercio mayorista nacional e internacional</li>
+            <li><span class="check-circle">✓</span> Importación y exportación de mobiliario y equipo</li>
+            <li><span class="check-circle">✓</span> Canal digital centralizado de atención</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CONTACTO ==================== -->
+  <section id="contacto" class="contact-section">
+    <div class="container">
+      <div class="contact-grid reveal">
+        <div class="contact-info">
+          <div class="section-eyebrow eyebrow-left">Contacto y cotizaciónes</div>
+          <h2>Solicita tu cotización empresarial</h2>
+          <p>
+            Cuéntanos qué necesitas y un ejecutivo comercial preparará una propuesta a tu medida. Atendemos en todo México y comercio internacional.
+          </p>
+
+          <a href="tel:+523310642370" class="contact-item">
+            <span class="contact-icon">
+              <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span>
+              <span>Teléfono de contacto</span>
+              <strong>+52 (33) 1064 2370</strong>
+            </span>
+          </a>
+
+          <a href="mailto:comercializadorabelocio@gmail.com" class="contact-item">
+            <span class="contact-icon">
+              <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span>
+              <span>Correo electrónico</span>
+              <strong>comercializadorabelocio@gmail.com</strong>
+            </span>
+          </a>
+
+          <a href="https://wa.me/523310642370?text=Hola%20Comercializadora%20Belocio,%20deseo%20solicitar%20una%20cotizaci%C3%B3n%20mayorista." target="_blank" rel="noopener noreferrer" class="contact-item">
+            <span class="contact-icon">
+              <svg width="17" height="17" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+            </span>
+            <span>
+              <span>WhatsApp comercial</span>
+              <strong>+52 (33) 1064 2370</strong>
+            </span>
+          </a>
+
+          <div class="contact-item">
+            <span class="contact-icon">
+              <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span>
+              <span>Ubicación</span>
+              <strong>Av. Inglaterra 4950, Int. Oficina 1<br>Jardines de la Patria, Zapopan, Jalisco, C.P. 45110</strong>
+            </span>
+          </div>
+
+          <div class="contact-item">
+            <span class="contact-icon">
+              <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span>
+              <span>Horario de atención</span>
+              <strong>Lun – Vie · 9:00 a 18:00 hrs</strong>
+            </span>
+          </div>
+        </div>
+
+        <div class="quote-form-card">
+          <h3>Formulario de cotización</h3>
+          <form id="business-quote-form" onsubmit="handleBusinessQuoteSubmit(event)" novalidate>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="q-nombre">Nombre *</label>
+                <input type="text" id="q-nombre" required placeholder="Tu nombre completo" autocomplete="name" />
+                <p id="err-q-nombre" class="err-msg">Por favor ingresa tu nombre.</p>
+              </div>
+              <div class="form-group">
+                <label for="q-empresa">Empresa *</label>
+                <input type="text" id="q-empresa" required placeholder="Razón social o empresa" autocomplete="organization" />
+                <p id="err-q-empresa" class="err-msg">Por favor ingresa el nombre de la empresa.</p>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="label-row">
+                <label for="q-rfc">RFC *</label>
+                <span class="field-hint">12 caracteres (Moral) o 13 (Física)</span>
+              </div>
+              <input type="text" id="q-rfc" maxlength="13" required placeholder="Ej. CBE980512K8A o XAXX010101000" oninput="this.value = this.value.toUpperCase().replace(/[^A-ZÑ&amp;0-9]/g, '')" />
+              <p id="err-q-rfc" class="err-msg">Ingresa un RFC válido de 12 o 13 caracteres (letras y números).</p>
+            </div>
+
+            <div class="form-group">
+              <div class="label-row">
+                <label for="q-productos">Productos requeridos *</label>
+                <span id="synced-badge" class="synced-badge is-hidden">Sincronizado con tu lista</span>
+              </div>
+              <textarea id="q-productos" rows="5" required placeholder="Indica los productos, modelos y cantidades aproximadas..."></textarea>
+              <p id="err-q-productos" class="err-msg">Especifica los productos requeridos para tu cotización.</p>
+            </div>
+
+            <button type="submit" class="btn-submit-quote">Enviar solicitud de cotización →</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a href="#inicio" class="brand" aria-label="Comercializadora Belocio — Inicio">
+        <span class="brand-logo">
+          <img src="assets/img/brand/logo_b-600.png" alt="Comercializadora Belocio" />
+        </span>
+      </a>
+
+      <ul class="footer-links">
+        <li><a href="#inicio">Inicio</a></li>
+        <li><a href="#catalogo">Catálogo</a></li>
+        <li><a href="#mayoreo">Venta mayorista</a></li>
+        <li><a href="#nosotros">Nosotros</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+
+      <div class="footer-contact">
+        <a href="mailto:comercializadorabelocio@gmail.com">comercializadorabelocio@gmail.com</a>
+        <a href="tel:+523310642370">+52 (33) 1064 2370</a>
+        <a href="https://wa.me/523310642370?text=Hola%20Comercializadora%20Belocio,%20deseo%20informaci%C3%B3n%20mayorista." target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      </div>
+
+      <div class="footer-copy">© <span id="footer-year"></span> Comercializadora Belocio. Todos los derechos reservados.</div>
+    </div>
+  </footer>
+
+  <!-- ==================== WHATSAPP FLOTANTE ==================== -->
+  <a href="https://wa.me/523310642370?text=Hola%20Comercializadora%20Belocio,%20quisiera%20solicitar%20una%20cotizaci%C3%B3n%20mayorista." target="_blank" rel="noopener noreferrer" aria-label="Cotizar por WhatsApp" class="whatsapp-float">
+    <svg width="26" height="26" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+  </a>
+
+  <!-- ==================== DRAWER DE COTIZACIÓN ==================== -->
+  <div id="drawer-overlay" class="drawer-overlay is-hidden" onclick="toggleQuoteDrawer()"></div>
+  <aside id="quote-drawer" class="drawer" role="dialog" aria-modal="true" aria-label="Lista de cotización" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <span class="drawer-eyebrow">Comercializadora Belocio</span>
+        <h3 class="drawer-title">Lista de Cotización</h3>
+      </div>
+      <button type="button" class="drawer-close" onclick="toggleQuoteDrawer()" aria-label="Cerrar lista">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div id="quote-drawer-items" class="drawer-body"></div>
+
+    <div class="drawer-footer">
+      <div id="quote-drawer-summary" class="drawer-summary is-hidden">
+        <span>Resumen:</span>
+        <span id="quote-summary-amount" class="drawer-summary-amount">0 productos · 0 unidades</span>
+      </div>
+      <div class="drawer-total-row">
+        <span>Total estimado</span>
+        <span id="quote-total-amount">$0 MXN</span>
+      </div>
+      <p class="drawer-pay-note">Compra individual o por mayoreo. Completa tu pedido de forma segura.</p>
+      <button type="button" class="btn-pay-now" id="btn-pay-now" onclick="openPaymentModal()">Pagar ahora</button>
+      <button type="button" class="btn-drawer-secondary" onclick="proceedToQuoteForm()">Continuar con solicitud / cotización</button>
+      <button type="button" class="btn-drawer-clear" onclick="clearQuoteList()">Vaciar lista</button>
+    </div>
+  </aside>
+
+  <!-- ==================== MODAL DE CONFIRMACIÓN ==================== -->
+  <div id="confirm-modal" class="modal is-hidden" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+      <div class="modal-icon">
+        <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h3 id="confirm-modal-title">Solicitud Recibida</h3>
+      <p id="confirm-modal-desc"></p>
+      <button type="button" class="btn-primary" onclick="closeConfirmModal()">Aceptar</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DE PAGO ==================== -->
+  <div id="payment-modal" class="modal is-hidden" aria-hidden="true">
+    <div class="modal-card pay-modal-card" role="dialog" aria-modal="true" aria-labelledby="payment-modal-title">
+      <div class="pay-modal-icon">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18M7 15h.01M11 15h2M6 5h12a3 3 0 013 3v8a3 3 0 01-3 3H6a3 3 0 01-3-3V8a3 3 0 013-3z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h3 id="payment-modal-title">Completar pago</h3>
+      <p>Completa tus datos para procesar tu pedido.</p>
+
+      <div class="pay-methods" role="radiogroup" aria-label="Método de pago">
+        <label class="pay-method is-selected" data-method="card">
+          <input type="radio" name="pay-method" value="card" checked onchange="setPayMethod('card')" />
+          <div>
+            <strong>Tarjeta</strong>
+            <span>Crédito / débito</span>
+          </div>
+        </label>
+        <label class="pay-method" data-method="paypal">
+          <input type="radio" name="pay-method" value="paypal" onchange="setPayMethod('paypal')" />
+          <div>
+            <strong>PayPal</strong>
+            <span>Cuenta PayPal</span>
+          </div>
+        </label>
+        <label class="pay-method" data-method="transfer">
+          <input type="radio" name="pay-method" value="transfer" onchange="setPayMethod('transfer')" />
+          <div>
+            <strong>Transferencia</strong>
+            <span>SPEI / bancaria</span>
+          </div>
+        </label>
+      </div>
+
+      <div class="pay-summary">
+        <div class="pay-summary-row"><span>Productos</span><strong id="pay-summary-items">0 productos · 0 unidades</strong></div>
+        <div class="pay-summary-row total"><span>Total a pagar</span><strong id="pay-summary-total">$0 MXN</strong></div>
+      </div>
+
+      <div id="transfer-bank-details" class="bank-details is-hidden" aria-live="polite">
+        <p class="bank-details-title">Datos para transferencia</p>
+        <div class="bank-details-grid">
+          <div class="bank-detail"><span>Banco</span><strong id="bank-name">BBVA (provisional)</strong></div>
+          <div class="bank-detail"><span>Beneficiario</span><strong id="bank-beneficiary">Comercializadora Belocio S.A. de C.V.</strong></div>
+          <div class="bank-detail"><span>Cuenta</span><strong id="bank-account">0123456789</strong></div>
+          <div class="bank-detail"><span>CLABE</span><strong id="bank-clabe">012345678901234567</strong></div>
+          <div class="bank-detail bank-detail-full"><span>Referencia sugerida</span><strong id="bank-reference">BEL-00000000</strong></div>
+        </div>
+        <p class="bank-details-note">Datos bancarios provisionales, sujetos a actualización.</p>
+      </div>
+
+      <form id="payment-form" onsubmit="handlePaymentSubmit(event)" novalidate>
+        <div class="form-group">
+          <label for="pay-name">Nombre completo *</label>
+          <input type="text" id="pay-name" required placeholder="Nombre del titular" autocomplete="name" />
+          <p id="err-pay-name" class="err-msg">Ingresa tu nombre.</p>
+        </div>
+        <div class="form-group">
+          <label for="pay-email">Correo electrónico *</label>
+          <input type="email" id="pay-email" required placeholder="correo@ejemplo.com" autocomplete="email" />
+          <p id="err-pay-email" class="err-msg">Ingresa un correo válido.</p>
+        </div>
+
+        <div id="pay-card-fields">
+          <div class="form-group">
+            <label for="pay-card">Número de tarjeta *</label>
+            <input type="text" id="pay-card" inputmode="numeric" maxlength="19" placeholder="4111 1111 1111 1111" autocomplete="cc-number" />
+            <p id="err-pay-card" class="err-msg">Ingresa un número de tarjeta válido.</p>
+          </div>
+          <div class="pay-grid">
+            <div class="form-group">
+              <label for="pay-exp">Vencimiento *</label>
+              <input type="text" id="pay-exp" inputmode="numeric" maxlength="5" placeholder="MM/AA" autocomplete="cc-exp" />
+              <p id="err-pay-exp" class="err-msg">Usa formato MM/AA.</p>
+            </div>
+            <div class="form-group">
+              <label for="pay-cvv">CVV *</label>
+              <input type="password" id="pay-cvv" inputmode="numeric" maxlength="4" placeholder="123" autocomplete="cc-csc" />
+              <p id="err-pay-cvv" class="err-msg">CVV de 3 o 4 dígitos.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="pay-actions">
+          <button type="button" class="btn-drawer-secondary" onclick="closePaymentModal()">Cancelar</button>
+          <button type="submit" class="btn-primary" id="pay-submit-btn">Pagar ahora</button>
+        </div>
+        <p class="pay-secure">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 7.5-7 9-3.5-1.5-7-4-7-9V6l7-3z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Tus datos se tratan de forma segura.
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PROCESANDO PAGO ==================== -->
+  <div id="payment-processing" class="modal is-hidden" aria-hidden="true">
+    <div class="modal-card processing-card" role="dialog" aria-modal="true" aria-label="Procesando pago">
+      <div class="processing-spinner" aria-hidden="true"></div>
+      <h3 id="processing-title">Procesando pago...</h3>
+      <p id="processing-desc">Espera un momento.</p>
+      <p class="processing-sub">Espera un momento, por favor.</p>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div id="toast-banner" class="toast" aria-live="polite">
+    <div class="toast-inner">
+      <span class="toast-dot"></span>
+      <span id="toast-text">Producto agregado</span>
+    </div>
+  </div>
+
+  <noscript>
+    <style>.reveal { opacity: 1; transform: none; }</style>
+  </noscript>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
